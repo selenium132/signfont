@@ -1,0 +1,4 @@
+// What each way of finding ink scored on a sign: node test/why.mjs garage motor
+import { load, truth, quadIoU } from './util.mjs'; import { chooseBoard, read } from '../src/engine/index.js';
+const T = truth();
+for (const n of process.argv.slice(2)) { const img = await load(new URL(`../samples/${n}.jpg`, import.meta.url).pathname), b = chooseBoard(img, T[n].text); for (const [q, w] of [[b.quad, 'found'], [T[n].quad, 'true quad']]) { const s = read(img, q, T[n].text); console.log(n, w, quadIoU(q, T[n].quad).toFixed(2), b.score?.toFixed(2), s.how, s.text, s.flat.width + 'x' + s.flat.height, (s.tried || []).map((t) => `${t.name}:${t.cost.toFixed(2)}`).join(' ')); if (w === 'found') console.log('  quad', q.map((p) => p.map(Math.round)).join(' | '), ' true', T[n].quad.map((p) => p.map(Math.round)).join(' | ')); } }

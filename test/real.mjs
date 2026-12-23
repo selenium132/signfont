@@ -1,0 +1,16 @@
+// Real photographs (out/real/pool, not in the repository). Reads each twice: board found by itself, and with the
+// corners put round the words by hand. Draws the boxes; a person counts the right ones.   node test/real.mjs
+import { execFile } from 'node:child_process'; import { fileURLToPath } from 'node:url'; import sharp from 'sharp'; import fs from 'node:fs';
+import { load } from './util.mjs'; import { chooseBoard, read } from '../src/engine/index.js';
+const J = { '02': ['HORSES', .57, .5, .87, .49, .87, .61, .57, .65], '03': ["MATTHIAE'S", .65, .08, .94, .08, .94, .23, .65, .23], '04': ['Please Do Not Put Feet on Walls', .19, .38, .84, .38, .84, .74, .19, .74], '05': ["ARCHER'S AVE", .09, .31, .91, .31, .91, .62, .09, .62], '06': ['BLACKMILL STREET', .27, .28, .78, .28, .78, .65, .27, .65], '07': ['Chapel Lane', .28, .41, .68, .41, .68, .52, .28, .52], '08': ['AUSTRAL CAFE', .24, .08, .33, .03, .53, .45, .4, .5], '09': ['Cafe', .45, .56, .71, .56, .71, .75, .45, .75], '10': ['CITY LIGHTS', .3, .38, .77, .41, .77, .56, .3, .53], '11': ['Cavaglia', .39, .48, .57, .48, .57, .57, .39, .57], '12': ['IREJI', .71, .44, .88, .44, .88, .54, .71, .54], '13': ['上大岡', .26, .29, .74, .29, .74, .51, .26, .51], '14': ['BEWARE UNFENCED ROAD', .08, .04, .65, .04, .65, .24, .08, .24], '15': ['DISC GOLF FLYING DISCS', .53, .28, .8, .28, .8, .43, .53, .43], '16': ['WARNING', .17, .155, .83, .155, .83, .3, .17, .3] };
+const at = (p) => new URL(`../out/real/${p}`, import.meta.url).pathname, args = process.argv.slice(2);
+if (args[0] === '--child') {
+  const n = args[1], [text, ...f] = J[n], img = await load(at(`pool/${n}.jpg`), 1280), res = {};
+  for (const mode of ['auto', 'hand']) {
+    const b = mode === 'auto' ? chooseBoard(img, text) : { quad: [0, 2, 4, 6].map((i) => [f[i] * img.width, f[i + 1] * img.height]) }, s = read(img, b.quad, text, b), { width: w, height: h, data } = s.flat;
+    const box = s.letters.map((g) => { const d = (y) => -(s.room || 0) + (s.shear || 0) * (h - 1 - y), m = g.m; return `<path d="M${m.x0 + d(m.y0)} ${m.y0}h${m.w}L${m.x0 + m.w + d(m.y0 + m.h)} ${m.y0 + m.h}h${-m.w}Z" fill="none" stroke="#f0f" stroke-width="${w / 170}"/><text x="${m.x0 + d(m.y0)}" y="${m.y0 + m.h + h * .02}" font-size="${w / 14}" fill="#0c0" font-family="Arial" font-weight="700">${g.ch.replace('&', '+')}</text>`; }).join('');
+    const p = await sharp(Buffer.from(data.buffer), { raw: { width: w, height: h, channels: 4 } }).composite([{ input: Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">${box}</svg>`) }]).png().toBuffer();
+    fs.mkdirSync(at('boxes'), { recursive: true }); await sharp(p).resize({ width: 300, height: 170, fit: 'contain', background: '#fff' }).png().toFile(at(`boxes/${n}-${mode}.png`)); res[mode] = `${s.letters.length}/${text.replace(/\s/g, '').length} ${s.cost?.toFixed(2)}`;
+  }
+  console.log(n, text, JSON.stringify(res));
+} else { const todo = Object.keys(J); await Promise.all([0, 1, 2, 3].map(async () => { while (todo.length) { const n = todo.shift(); await new Promise((ok) => execFile(process.execPath, [fileURLToPath(import.meta.url), '--child', n], (e, o, r) => { console.log((o || n + ' ' + r.slice(0, 300)).trim()); ok(); })); } })); }

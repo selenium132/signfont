@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- connect-src 'none': no script on this page, the worker included, may open a connection. Once a photo is chosen a
+     stricter policy is added (src/ui/seal.js): nothing is loaded either. No policy stops a page from moving to another
+     address; this page does not do that with a photo. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src blob:; style-src 'self'; font-src 'self' blob:; img-src 'self' blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Signfont: your next sign in the lettering of your old one</title>
+<meta name="description" content="For small shops with a hand-painted sign. Photograph it, type your hours or prices, and get the same lettering as a font file.">
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/src/ui/style.css">
+</head>
+<body>
+<div id="wall-view">
+  <header>
+    <h1>Make your next sign in the lettering of your old one.</h1>
+    <a class="go" href="#photo">Use your own photo</a>
+    <p class="how">For a shop with a hand-painted sign that now needs one for its hours or prices. Photograph the old sign and Signfont makes the font.</p>
+    <p class="how"><a href="shelf.html#/try">See how a sign painter corrects a letter: try both sides, no account</a></p>
+    <p class="how"><label for="words">Type here. All twelve signs repaint.</label> Tap a sign for its font file.</p>
+    <input id="words" type="text" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
+    <button id="before" type="button" aria-pressed="false">Show the originals</button>
+    <p id="missing" role="status"></p>
+  </header>
+  <main id="wall" aria-label="Twelve signs"></main>
+  <footer>
+    <p><a href="shelf.html">See the shelf: lettering that shop owners have shared</a></p>
+    <p id="made"></p>
+    <ul id="credits"></ul>
+  </footer>
+</div>
+<div id="photo-view" hidden></div>
+<dialog id="sheet" aria-labelledby="sheet-title"></dialog>
+<script type="module" src="/src/ui/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+# Not needed to build the site, so not sent to the build service
+docs/
+out/
+test/
+tools/
+research/
+samples/
+.claude/
+STATE*.md

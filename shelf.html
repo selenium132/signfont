@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- The only page that talks to a server, and only to the shelf's own. No photo is ever opened here. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self' blob:; img-src 'self' blob:; connect-src %SHELF%; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>The shelf: Signfont</title>
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/src/ui/style.css">
+<link rel="stylesheet" href="/src/ui/shelf.css">
+</head>
+<body>
+<nav><a href="./">Signfont</a><a href="#">The shelf</a><a href="#/mine">Your pages</a></nav>
+<main id="view" tabindex="-1"></main>
+<script type="module" src="/src/ui/shelf.js"></script>
+</body>
+</html>

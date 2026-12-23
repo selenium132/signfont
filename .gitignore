@@ -1,0 +1,18 @@
+node_modules/
+dist/
+out/
+.env*
+.secrets/
+research/raw/
+samples/*.json
+!samples/photos.json
+!samples/truth.json
+docs/shots/*_webkit.png
+amplify.local.json
+
+# working notes, kept on this computer only
+STATE*.md
+docs/REVIEW.md
+docs/COMPARE.md
+docs/requirements.md
+docs/shots/**/*_webkit.*

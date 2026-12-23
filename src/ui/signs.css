@@ -1,0 +1,13 @@
+/* the fonts made from the signs on the wall (written by tools/bake.mjs) */
+@font-face { font-family: "sign-payer"; src: url("/signs/payer.woff2") format("woff2"), url("/signs/payer.ttf") format("truetype"); font-display: block; }
+@font-face { font-family: "sign-bread"; src: url("/signs/bread.woff2") format("woff2"), url("/signs/bread.ttf") format("truetype"); font-display: block; }
+@font-face { font-family: "sign-fishing"; src: url("/signs/fishing.woff2") format("woff2"), url("/signs/fishing.ttf") format("truetype"); font-display: block; }
+@font-face { font-family: "sign-motor"; src: url("/signs/motor.woff2") format("woff2"), url("/signs/motor.ttf") format("truetype"); font-display: block; }
+@font-face { font-family: "sign-private"; src: url("/signs/private.woff2") format("woff2"), url("/signs/private.ttf") format("truetype"); font-display: block; }
+@font-face { font-family: "sign-coffee"; src: url("/signs/coffee.woff2") format("woff2"), url("/signs/coffee.ttf") format("truetype"); font-display: block; }
+@font-face { font-family: "sign-skiing"; src: url("/signs/skiing.woff2") format("woff2"), url("/signs/skiing.ttf") format("truetype"); font-display: block; }
+@font-face { font-family: "sign-hotel"; src: url("/signs/hotel.woff2") format("woff2"), url("/signs/hotel.ttf") format("truetype"); font-display: block; }
+@font-face { font-family: "sign-podner"; src: url("/signs/podner.woff2") format("woff2"), url("/signs/podner.ttf") format("truetype"); font-display: block; }
+@font-face { font-family: "sign-dock"; src: url("/signs/dock.woff2") format("woff2"), url("/signs/dock.ttf") format("truetype"); font-display: block; }
+@font-face { font-family: "sign-soup"; src: url("/signs/soup.woff2") format("woff2"), url("/signs/soup.ttf") format("truetype"); font-display: block; }
+@font-face { font-family: "sign-rooms"; src: url("/signs/rooms.woff2") format("woff2"), url("/signs/rooms.ttf") format("truetype"); font-display: block; }
