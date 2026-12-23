@@ -1,8 +1,9 @@
 // Films the real pages for the video: every picture is the built site being used.   node tools/video/capture.mjs
 // `capture.mjs rest` keeps the phone take, and films the sample, the front page and the stove again.
+// `capture.mjs front` films only the front page again.
 // Writes out/video8/cap/<take>/NNNN.jpg and <take>.json: [{ f: file, n: frames it stays (30 a second), x, y: finger, down }]
 import fs from 'node:fs'; import { chromium } from 'playwright-core'; import { serve } from '../../test/serve.mjs'; import { build } from '../../test/build.mjs'; import { drawF } from '../../test/hand.mjs'; import { openFont } from '../../src/ui/glyph.js'; import { start } from '../local_backend.mjs';
-const O = 'out/video8/cap', dist = 'out/video8/dist', cache = `${process.env.HOME}/Library/Caches/ms-playwright/`, part = process.argv[2] === 'rest'; if (!part) fs.rmSync(O, { recursive: true, force: true }); fs.mkdirSync(O, { recursive: true });
+const O = 'out/video8/cap', dist = 'out/video8/dist', cache = `${process.env.HOME}/Library/Caches/ms-playwright/`, part = ['rest', 'front'].includes(process.argv[2]); if (!part) fs.rmSync(O, { recursive: true, force: true }); fs.mkdirSync(O, { recursive: true });
 const be = await start(0, () => {}); await build('.', dist, be.url);
 const srv = await serve(dist), base = `http://127.0.0.1:${srv.address().port}/`, b = await chromium.launch({ executablePath: `${cache}chromium_headless_shell-1243/chrome-headless-shell-mac-arm64/chrome-headless-shell` });
 const P = JSON.parse(fs.readFileSync('samples/photos.json')).payer, ease = (t) => t * t * (3 - 2 * t);
@@ -37,6 +38,7 @@ const got = p.waitForEvent('download'); await c.tap('text=Download .ttf', 20); a
 if (!part) { for (const [n, s] of [['open', 'Open 9 to 5'], ['closed', 'Closed Sundays'], ['pies', 'Pies $4.50']]) { await p.fill('.says', s); await p.waitForTimeout(500); const g = p.waitForEvent('download'); await p.click('text=Save the picture as PNG'); await (await g).saveAs(`${O}/pic_${n}.png`); }
   await p.click('text=Give this lettering its own page'); await p.waitForURL(/shelf\.html/); await p.waitForSelector('input[type=email]'); await p.fill('input[type=email]', 'owner@shop.test'); await p.fill('input[type=password]', 'long enough 1'); await p.click('text=Make an account'); await p.waitForSelector('text=See the page'); await p.waitForTimeout(500); await p.screenshot({ path: `${O}/new_full.png`, fullPage: true });
   await p.goto(`${base}#photo`); await p.waitForSelector('.drop'); await p.waitForTimeout(500); await p.locator('.drop').screenshot({ path: `${O}/drop.png` }); }
+if (process.argv[2] === 'front') { await front(); await b.close(); process.exit(0); }
 await Promise.all([sample(), front(), stove()]);
 // ---- the sample: a sign with thick and thin strokes, and the F it does not have
 async function sample() {
@@ -48,7 +50,8 @@ async function sample() {
   c = camera(d, 'version2'); await c.snap(50); console.log('sample says:', await d.textContent('main').then((t) => t.match(/[^.]*built version 2[^.]*/)?.[0])); const v2 = d.waitForEvent('download'); await c.tap('text=Download version 2', 20); await (await v2).saveAs('out/video8/sample_v2.ttf'); await c.snap(60); c.save();
 }
 // ---- the front page
-async function front() { const w = await b.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1.5 }), f = await w.newPage(); await f.goto(base); await f.waitForFunction(() => document.documentElement.dataset.ready); await f.waitForTimeout(4000); c = camera(f, 'wall'); await f.click('#before'); await f.waitForTimeout(400); await c.snap(75); await f.click('#before'); await f.waitForTimeout(400); c.mark('type'); await c.type('#words', 'Open 9 to 5', 5); await c.snap(75); await c.type('#words', 'Fresh pies', 5); await c.snap(75); c.save(); }
+async function front() { const w = await b.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1.5 }), f = await w.newPage(); await f.goto(base); await f.waitForFunction(() => document.documentElement.dataset.ready); await f.waitForTimeout(4000); c = camera(f, 'wall'); await c.snap(105); c.mark('type'); await c.type('#words', 'Fresh pies', 5); await c.snap(90);
+  const down = await f.evaluate(() => document.querySelector('.over').getBoundingClientRect().top); for (let i = 1; i <= 30; i++) { await f.evaluate((y) => scrollTo(0, y), down * ease(i / 30)); await c.snap(); } await c.snap(200); c.save(); }
 // ---- today's answer to the photograph that fooled it
 async function stove() { const o = await b.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1.5 }), g = await o.newPage(); await g.goto(`${base}#photo`); await g.setInputFiles('#file', 'out/wall/pool/C012.jpg'); await g.waitForSelector('.corner'); await g.waitForTimeout(2500); await g.screenshot({ path: `${O}/now_rings.png` }); await g.fill('.says', 'factory outlet'); await g.click('.panel .main'); await g.waitForSelector('.found button'); await g.waitForTimeout(400); await g.screenshot({ path: `${O}/now_stop.png` }); console.log('now:', await g.textContent('.bad')); }
 await b.close(); srv.close(); be.server.close(); be.server.closeAllConnections?.(); process.exit(0);

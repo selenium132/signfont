@@ -3,6 +3,7 @@ import { createClient } from '@aws-amplifygen3/backend-client-js';
 import { el } from './letters.js'; import { tidy, has } from './paint.js'; import { take, drop } from './handoff.js';
 import { fontWith, byHand } from './fontwith.js';
 import { openFont, coloursOf, dress, letterGrid, drawingBoard, panel, waitingList, versionList, sender } from './passback.js';
+import FIRST from './shelf_first.json'; // the sample pages, shown while the database wakes up (tools/shelf_first.mjs)
 const URL_ = import.meta.env.AMPLIFY_BACKEND_URL, KEY = import.meta.env.AMPLIFY_BACKEND_PUBLISHABLE_KEY, view = document.querySelector('#view'), PAGE = 12;
 let be; const api = () => (be ||= createClient(URL_, KEY));
 
@@ -137,15 +138,24 @@ let sample; async function trySample() {
   return [el('h1', { textContent: 'Be the painter, then the shop' }), steps, ...body, list, about].filter(Boolean);
 }
 
+/** The boards hang in rows of one height, like the signs on the front page: each takes width by its own shape. */
+const cards = (rows) => el('ul', { className: 'cards' }, ...rows.map((r) => {
+  const li = el('li', {}); let top; if (r.picture) { top = el('img', { src: keep(bytes(r.picture), 'image/jpeg'), alt: `“${r.words}”`, onload: () => li.style.setProperty('--shape', top.naturalWidth / top.naturalHeight) }); } else { top = el('p', { className: 'own-words', textContent: r.words }); face(r.ttf).then((f) => { top.style.fontFamily = f.family; }, () => {}); }
+  li.append(el('a', { href: `#/s/${r.id}` }, top, el('strong', { textContent: named(r) }), where(r))); return li;
+}));
+function listHead(rows, before) {
+  const top = el('p', { textContent: rows.length || before ? `Open one and type your own words.${rows.some((r) => r.shop.startsWith('Sample: ')) ? ' The pages marked Sample were made by Signfont from free photographs.' : ''}` : 'Nothing is on the shelf yet.' }); top.dataset.top = 1;
+  const go = el('p', { className: 'acts' }, link('./#photo', 'Make a font from your sign', 'go'), link('#/try', 'Try both sides with a sample, no account')); go.dataset.top = 1;
+  return [el('h1', { textContent: 'Lettering from shop signs' }), top, go];
+}
+
 const pages = {
   try: trySample,
   async list(_, before) {
     let q = api().from('shelf').select('id,shop,town,words,ttf,picture,published_at').order('published_at', { ascending: false }).limit(PAGE); if (before) q = q.lt('published_at', before);
-    const rows = await get(q), ul = el('ul', { className: 'cards' }, ...await Promise.all(rows.map(async (r) => { let top; if (r.picture) top = el('img', { src: keep(bytes(r.picture), 'image/jpeg'), alt: '' }); else { top = el('p', { className: 'own-words', textContent: r.words }); face(r.ttf).then((f) => { top.style.fontFamily = f.family; }, () => {}); } return el('li', {}, el('a', { href: `#/s/${r.id}` }, top, el('strong', { textContent: named(r) }), where(r))); })));
+    const rows = await get(q), ul = cards(rows);
     const more = rows.length === PAGE && btn('Show more', async () => { const n = await pages.list(null, rows.at(-1).published_at); more.replaceWith(...n.filter((x) => x.tagName !== 'H1' && !x.dataset?.top)); });
-    const top = el('p', { textContent: rows.length || before ? `Open one and type your own words.${rows.some((r) => r.shop.startsWith('Sample: ')) ? ' The pages marked Sample were made by Signfont from free photographs.' : ''}` : 'Nothing is on the shelf yet.' }); top.dataset.top = 1;
-    const go = el('p', { className: 'acts' }, link('./#photo', 'Make a font from your sign', 'go'), link('#/try', 'Try both sides with a sample, no account')); go.dataset.top = 1;
-    return [el('h1', { textContent: 'Lettering from shop signs' }), top, go, ul, more].filter(Boolean);
+    return [...listHead(rows, before), ul, more].filter(Boolean);
   },
   async s(id, key, typed) {
     const r = /^[0-9a-f-]{36}$/.test(id) && await get(api().rpc('shelf_page', { id_: id, key_: key || null }));
@@ -205,9 +215,11 @@ function newPassword(token) {
 let turn = 0;
 async function show({ stay = false, top = false, typed } = {}) {
   const my = ++turn, [, name = '', id = '', key = ''] = location.hash.split('/'), token = new URLSearchParams(location.search).get('token'), old = made; made = []; document.title = 'The shelf: Signfont';
-  if (!stay) view.replaceChildren(el('p', { role: 'status', textContent: 'Opening…' })); let kids;
+  const list = !token && (!Object.hasOwn(pages, name) || name === 'list'), wait = (t) => el('p', { role: 'status', className: 'wait', textContent: t });
+  if (!stay) view.replaceChildren(...(list && URL_ && FIRST.length ? [...listHead(FIRST), wait('Looking for newer pages…'), cards(FIRST)] : [wait('Opening…')]));
+  const slow = setTimeout(() => { if (my === turn && !list && !stay) view.querySelector('.wait')?.replaceChildren('Opening… The shelf sleeps when nobody uses it. Waking it takes a few seconds.'); }, 1500); let kids;
   if (!URL_ && name !== 'try') kids = [el('h1', { textContent: 'The shelf is not connected' }), el('p', { textContent: 'This copy of Signfont was built without its server. Making a font works without it.' }), el('p', { className: 'acts' }, link('./', 'Back to the signs'))];
   else try { kids = token ? newPassword(token) : await (Object.hasOwn(pages, name) && name !== 'list' ? pages[name](id, key, typed) : pages.list()); } catch (e) { console.warn(e); kids = [el('h1', { textContent: 'The shelf could not be opened' }), el('p', { role: 'alert', textContent: SAY_ALL.has(e.message) ? e.message : 'The shelf does not answer. Try again in a moment.' }), el('p', { className: 'acts' }, btn('Try again', () => show(), 'main'), link('./', 'Back to the signs'))]; }
-  old.forEach((u) => URL.revokeObjectURL(u)); if (my !== turn) return; view.replaceChildren(...kids); if (!stay) { view.focus({ preventScroll: true }); scrollTo(0, 0); } else if (top) scrollTo(0, 0); view.dataset.at = location.hash || '#';
+  clearTimeout(slow); old.forEach((u) => URL.revokeObjectURL(u)); if (my !== turn) return; view.replaceChildren(...kids); if (!stay) { view.focus({ preventScroll: true }); scrollTo(0, 0); } else if (top) scrollTo(0, 0); view.dataset.at = location.hash || '#';
 }
 const SAY_ALL = new Set(Object.values(SAY)); addEventListener('hashchange', () => show()); show();

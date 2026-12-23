@@ -23,7 +23,7 @@ scene(17, (root) => {
   return (s) => { const z = 1 + 0.1 * es(s / 14); pics.forEach((i, n) => { i.style.transform = `translateY(-20px) scale(${z})`; const t = n ? es((s - [0, 10.4, 13.6][n]) / 0.7) : 1; i.style.clipPath = n ? `inset(0 ${100 * (1 - t)}% 0 0)` : ''; }); dark.style.opacity = ramp(s, 4.2, 4.7) * (1 - ramp(s, 7.7, 8.2)); say(s); };
 });
 // 2. the front page
-scene(13.5, (root) => { const f = el('div', 'full'); root.append(f); const im = swap(f), g = el('div', 'band'); root.append(g); const say = title(g, '', [[0, 'Signfont'], [3.2, 'Type. Twelve signs repaint.']]); return async (s) => { await im(`/out/video8/cap/${at(wall, s * 30).f}`); say(s); }; });
+scene(13.5, (root) => { const f = el('div', 'full'); root.append(f); const im = swap(f), g = el('div', 'band'); root.append(g); const say = title(g, '', [[0, 'Signfont'], [3.5, 'Type. The sign repaints.'], [8.3, 'So do twelve more']]); return async (s) => { await im(`/out/video8/cap/${at(wall, s * 30).f}`); say(s); }; });
 // 3. the phone, one take
 // the finger goes away when it has been still for a while, so that it does not cover what is being typed
 const rest = (T, l, fr) => { let i = T.log.indexOf(l), j = i; while (j > 0 && T.log[j - 1].x === l.x && T.log[j - 1].y === l.y) j--; return j === 0 ? 0 : 1 - cl((fr - T.log[j].a - 16) / 8); };

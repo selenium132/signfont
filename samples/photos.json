@@ -221,5 +221,41 @@
    ]
   ],
   "label": "WHOA, PODNER!"
+ },
+ "shulman": {
+  "file": "market",
+  "text": "GROCERIES MEATS VEGETABLES",
+  "label": "SHULMAN’S MARKET",
+  "quad": [
+   [
+    26,
+    238
+   ],
+   [
+    1000,
+    208
+   ],
+   [
+    1000,
+    318
+   ],
+   [
+    26,
+    348
+   ]
+  ],
+  "crop": [
+   0,
+   28,
+   1200,
+   600
+  ],
+  "credit": {
+   "title": "Shulman's Market, on N at Union Street S.W., Washington, D.C.",
+   "author": "Louise Rosskam",
+   "date": "1941 or 1942",
+   "licence": "Library of Congress, no known restrictions",
+   "page": "https://commons.wikimedia.org/wiki/File:Shulman%27s_Market_-_Washington,_D.C..jpg"
+  }
  }
 }

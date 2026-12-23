@@ -1,4 +1,5 @@
 /* the fonts made from the signs on the wall (written by tools/bake.mjs) */
+@font-face { font-family: "sign-shulman"; src: url("/signs/shulman.woff2") format("woff2"), url("/signs/shulman.ttf") format("truetype"); font-display: block; }
 @font-face { font-family: "sign-payer"; src: url("/signs/payer.woff2") format("woff2"), url("/signs/payer.ttf") format("truetype"); font-display: block; }
 @font-face { font-family: "sign-bread"; src: url("/signs/bread.woff2") format("woff2"), url("/signs/bread.ttf") format("truetype"); font-display: block; }
 @font-face { font-family: "sign-fishing"; src: url("/signs/fishing.woff2") format("woff2"), url("/signs/fishing.ttf") format("truetype"); font-display: block; }

@@ -3,18 +3,56 @@
 
 Signfont is for a small shop with an old hand-painted sign that now needs a second one, for its hours or its prices, in the same lettering.
 
-Photograph the old sign. Signfont reads its letters, builds the missing ones from their parts, and writes a .ttf and a .woff2 to send to a printer or use on a price list. It also repaints the sign in the photo with the new words, so you can see them in place first.
+![The front page: a painted sign photographed in 1941 or 1942, and the same photograph with the words typed below it](docs/shots/front.png)
 
-![The front page: twelve signs repainted with the words Open late](docs/shots/3_repainted_1280.png)
+1. **Photograph the old sign**, put four rings around one line, and type what it says.
+2. **Signfont takes the letters off it**, asks about the ones it is unsure of, and builds the missing ones from their parts.
+3. **Type your hours.** They appear on the sign in your photo. Save the .ttf for the printer.
+4. **A letter looks wrong?** Give the lettering a page and send a sign painter the link. They redraw the letter there, without an account. When the shop takes it, Postgres checks the outline and writes the next version of the .ttf.
 
+Made for the AWS competition [Amplify Your Ideas](https://builder.aws.com/build/hackathons/f6996585-e410-3e91-911c-cffaf779e7ae/amplify-your-ideas).
+
+## Run it
 ```
-npm install
-npx vite            # work on it
-npx vite build      # static site in dist/
+npm ci
+npx vite               # the site. Making fonts needs no server
+npm test               # 239 checks on the database rules, in a Postgres inside Node. No AWS, no Docker
+npm run build          # static site in dist/
 ```
+The shelf needs its backend. This stands in for it on your computer:
+```
+node tools/local_backend.mjs 3001      # prints two variables
+AMPLIFY_BACKEND_URL=http://localhost:3001 AMPLIFY_BACKEND_PUBLISHABLE_KEY=hpk_v1.local npx vite
+```
+To put it on your own AWS account: `docs/DEPLOY.md`.
+
+## Built with the AWS Amplify skill
+The `aws-amplify` skill of the [Agent Toolkit for AWS](https://github.com/aws/agent-toolkit-for-aws) was installed in this project before the first line of code:
+```
+npx skills add aws/agent-toolkit-for-aws/plugins/aws-core/skills --skill aws-amplify
+```
+- The installed skill is in this repository: [`.claude/skills/aws-amplify`](.claude/skills/aws-amplify/SKILL.md), with its source and hash in [`skills-lock.json`](skills-lock.json).
+- Which of its pages were read at which stage, and what was decided from them, is in [`docs/BUILD_LOG.md`](docs/BUILD_LOG.md).
+
+| Amplify Gen 3 | What it does here | Where |
+|---|---|---|
+| Hosting | Serves the two pages, each with its own policy on what it may connect to | `amplify.jsonc`, `index.html`, `shelf.html` |
+| Postgres | Checks a painter's outline, puts it into the font file and works out its checksums again | `migrations/` |
+| Row level security | Shop, painter with a link, visitor and checker each see only their part | `migrations/`, `test/shelf_db.mjs` |
+| Sign-in | For the shop only. The painter needs just the link | `src/ui/shelf.js` |
+| Data API | The only address the shelf may talk to | `src/ui/shelf.js` |
+
+## Where things are
+| | |
+|---|---|
+| `src/engine/` | From a photograph to letters to a .ttf. No libraries |
+| `src/ui/` | The pages |
+| `migrations/` | The database: tables, rules and functions |
+| `test/` | Checks on the engine, the database, the pages and the deployed site |
+| `tools/` | Makes the front page's files, the samples and the stand-in backend |
 
 ## What to know before trusting it
-- Five of the twelve signs on the front page are photographs of real signs (`samples/photos.json`, credits on the page and in LICENSES.md). Seven are drawings made by `tools/make_signs.py`. The corners of all twelve are given by hand or from the drawing data, not by the automatic finder, which picks the wrong edge on HOTEL.
+- The large sign on the front page and five of the twelve below it are photographs of real signs (`samples/photos.json`, credits on the page and in LICENSES.md). The other seven are drawings made by `tools/make_signs.py`. The corners of all thirteen are given by hand or from the drawing data, not by the automatic finder, which picks the wrong edge on HOTEL.
 - Shulman’s Market, a sample on the photo page, is a photograph of 1941 or 1942. Its four corners are given; the letters are read in the browser like any other photo.
 - Twenty real photographs were tried for the front page: 17 read well, 12 repainted well, 5 were used. The reasons are in `docs/REAL_PHOTOS.md`.
 - On fifteen real photographs the letters were found 38% of the time unaided and 79% with the corners set by hand (`docs/REAL_PHOTOS.md`). That is why setting the corners is the first thing you do.
@@ -52,13 +90,9 @@ The ring positions and the words for each photograph are in `test/wall_photos.js
 
 ## The shelf
 A shop owner can give a font its own page and send the link to a sign painter. The painter can redraw a letter on that page without an account; when the shop takes it, Postgres checks the outline and writes the next version of the .ttf. `shelf.html#/try` is a sample of both sides, without an account. It uses Amplify Gen 3: Postgres with row level security, sign-in and the data API. Design: `docs/SHARE.md`. Deploying, cost and stopping: `docs/DEPLOY.md`.
-```
-node tools/local_backend.mjs 3001      # a stand-in backend, no AWS or Docker; prints two variables
-AMPLIFY_BACKEND_URL=http://localhost:3001 AMPLIFY_BACKEND_PUBLISHABLE_KEY=hpk_v1.local npx vite
-```
 The five pages marked Sample on the public shelf were put there by `tools/seed_shelf.mjs`, through the same pages a shop uses. `test/live_walk.mjs` walks through a deployed site from the photo to the deleted page, and `test/live_policy.mjs` asks the browser what each page may connect to.
 
-`npm test` asks the database as strangers, painters, owners and the checker (238 checks). `node test/shelf_ui.mjs chrome 390` walks through the pages and reads every byte that is sent; `test/pass_back_ui.mjs` and `test/sample_ui.mjs` do the redrawing.
+`npm test` asks the database as strangers, painters, owners and the checker (239 checks). `node test/shelf_ui.mjs chrome 390` walks through the pages and reads every byte that is sent; `test/pass_back_ui.mjs` and `test/sample_ui.mjs` do the redrawing.
 
 ## Checks
 `node tools/bake.mjs` makes the front page's files. `node test/samples.mjs`, `test/outlines.mjs` and `test/heldout.mjs` measure the engine. `node test/ui.mjs chrome 390` (or `webkit`, `1280`) uses the built page from start to download. `node test/real_ui.mjs out/x 05 09` does the same with real photographs. `node test/own_ui.mjs out/x` tries wrong words, loose corners and sideways photographs, and `node test/first_paint.mjs` checks that the first repaint already uses the signs' fonts.

@@ -15,18 +15,19 @@
 <body>
 <div id="wall-view">
   <header>
-    <h1>Make your next sign in the lettering of your old one.</h1>
-    <a class="go" href="#photo">Use your own photo</a>
-    <p class="how">For a shop with a hand-painted sign that now needs one for its hours or prices. Photograph the old sign and Signfont makes the font.</p>
-    <p class="how"><a href="shelf.html#/try">See how a sign painter corrects a letter: try both sides, no account</a></p>
-    <p class="how"><label for="words">Type here. All twelve signs repaint.</label> Tap a sign for its font file.</p>
-    <input id="words" type="text" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
-    <button id="before" type="button" aria-pressed="false">Show the originals</button>
+    <h1><span>Make your next sign</span> <span>in the lettering of your old one.</span></h1>
+    <figure id="old"><img alt="Shulman’s Market, Washington: a painted sign, Groceries, Meats, Vegetables" width="1200" height="600"><figcaption>A painted sign, 1941 or 1942</figcaption></figure>
+    <figure id="now"><figcaption>The same photograph, with your words</figcaption></figure>
+    <div class="say"><label for="words">Type your hours or a price</label>
+    <input id="words" type="text" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>
+    <p class="do"><a class="go" href="#photo">Use your own photo</a> <a href="shelf.html#/try">Be the sign painter: try both sides</a></p>
+    <p class="how"><b>Signfont</b> is for a shop whose old sign needs a second one beside it. It takes the letters off your photo, builds the missing ones and gives you a font file. No account, and the photo stays on your device.</p>
     <p id="missing" role="status"></p>
   </header>
+  <div class="over"><h2>The same words on twelve more signs</h2><button id="before" type="button" aria-pressed="false">Show the originals</button></div>
   <main id="wall" aria-label="Twelve signs"></main>
   <footer>
-    <p><a href="shelf.html">See the shelf: lettering that shop owners have shared</a></p>
+    <p><a href="shelf.html">See the shelf: signs that have a page of their own</a></p>
     <p id="made"></p>
     <ul id="credits"></ul>
   </footer>

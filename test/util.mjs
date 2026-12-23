@@ -25,7 +25,7 @@ export async function scanOf(name, text) {
 export async function scanFor(name, t) {
   const { read } = await import('../src/engine/index.js'), at = (p) => new URL(p, import.meta.url).pathname, h = createHash('sha1').update(t.text + JSON.stringify(t.quad) + '1');
   for (const f of ['img', 'quad', 'segment', 'skeleton']) h.update(fs.readFileSync(at(`../src/engine/${f}.js`)));
-  const file = at(`../samples/${name}.jpg`); h.update(fs.readFileSync(file));
+  const file = at(`../samples/${t.file || name}.jpg`); h.update(fs.readFileSync(file));
   const key = at(`../out/cache/q-${name}-${h.digest('hex').slice(0, 12)}`);
   if (fs.existsSync(key)) return v8.deserialize(fs.readFileSync(key));
   const img = await load(file), scan = read(img, t.quad, t.text);
