@@ -1,6 +1,8 @@
 # Signfont
 **Live: https://signfont.amplify.app** (no account needed: [use a sample photo](https://signfont.amplify.app/#photo), [be the painter, then the shop](https://signfont.amplify.app/shelf.html#/try), [see the shelf](https://signfont.amplify.app/shelf.html))
 
+Video (2:51): https://www.youtube.com/watch?v=QA9FnmP-2QU
+
 Signfont is for a small shop with an old hand-painted sign that now needs a second one, for its hours or its prices, in the same lettering.
 
 ![The front page: a painted sign photographed in 1941 or 1942, and the same photograph with the words typed below it](docs/shots/front.png)
